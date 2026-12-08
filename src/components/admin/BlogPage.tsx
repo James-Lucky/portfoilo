@@ -448,7 +448,7 @@ export default function BlogPage() {
           {/* Footer Actions */}
           <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t border-gray-200 bg-gray-50 px-4 py-4 sm:flex-row sm:items-center sm:px-6 md:px-7">
             <p className="text-center text-xs text-gray-500 sm:text-left">
-              Required fields are marked with{" "}
+              Required fields are marked with straight line {" "}
               <span className="text-red-500">*</span>
             </p>
 
