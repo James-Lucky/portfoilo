@@ -1,9 +1,2 @@
-import V2RootPage from "./(root)/v1/page";
-
-export default function Home() {
-  return (
-    <>
-      <V2RootPage />
-    </>
-  );
-}
+export const dynamic = "force-dynamic";
+export {default, generateMetadata} from "./(root)/v1/page";

@@ -1,126 +1,16 @@
 "use client";
 
+import { usePortfolio } from "./Portfolio";
+import {track} from "./Track";
 import React, { useState } from "react";
-import { FiArrowUpRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
-/* ---------------- PROJECT DATA ---------------- */
-
-const projects = [
-  {
-    image: "/portfolio.png",
-    title: "My Portfolio",
-    description:
-      "A personal website built with Next.js and Tailwind CSS to showcase my skills, projects, and certifications.",
-    tags: ["Next JS", "Tailwind CSS"],
-    link: "https://www.behance.net/gallery/250094761/Portfolio",
-    category: "uiux",
-    date: "2026-03",
-  },
-
-  {
-    image: "/mindscript.png",
-    title: "MindScript",
-    description:
-      "AI powered text generation platform with real-time responses and user session management.",
-    tags: ["Next JS", "Node", "MongoDB", "Tailwind", "AI"],
-    link: "https://github.com/jameslucky007/Mind-Script",
-    category: "personal",
-    date: "2025-01",
-  },
-
-  {
-    image: "/email-spam.png",
-    title: "Email Spam Classification",
-    description:
-      "ML based spam detection system with real-time classification.",
-    tags: ["Next JS", "Python", "Flask", "ML"],
-    link: "https://email-spam-frontend.vercel.app/",
-    category: "personal",
-    date: "2024-01",
-  },
-
-  {
-    image: "/redsecureme.png",
-    title: "RedSecureMe",
-    description:
-      "Cybersecurity business website built for client brand positioning.",
-    tags: ["Next Js", "Tailwind"],
-    link: "https://redsecureme.com/",
-    category: "client",
-    date: "2023-08",
-  },
-
-  {
-    image: "/alyasmin.png",
-    title: "Alyasmin Beauty Salon",
-    description:
-      "Responsive salon website focused on service presentation and booking UX.",
-    tags: ["wordpress"],
-    link: "https://alyasminbeautysalon.com/",
-    category: "client",
-    date: "2024-09",
-  },
-
-  {
-    image: "/revosha.png",
-    title: "Revosha",
-    description:
-      "Modern brand website with clean layout and responsive structure.",
-    tags: ["Next Js", "Tailwind", "Node JS", "MongoDB"],
-    link: "https://www.revosha.com/",
-    category: "client",
-    date: "2025-06",
-  },
-
-  {
-    image: "/kwiq24.png",
-    title: "Kwiq 24",
-    description:
-      "Sleek website for a local business, emphasizing user-friendly design.",
-    tags: ["Next Js", "Tailwind", "Email JS", "prisma"],
-    link: "https://kwiq24.in/",
-    category: "client",
-    date: "2026-05",
-  },
-
-  {
-    image: "/trustdent-banner.png",
-    title: "Trust Dent",
-    description:
-      "A digital dental care platform connecting patients, dentists and dental labs with appointments, digital reports, treatment information and patient management tools.",
-    tags: ["Next Js", "Tailwind", "Node", "Express", "React"],
-    link: "https://trustdents.com/",
-    category: "client",
-    date: "2026-08",
-  },
-
-    {
-    image: "/embidly.png",
-    title: "Embidly",
-    description:
-      "floating AI ChatBot for any website or web app. Powered by Mistral AI, Google Gemini, or OpenAI.",
-    tags: ["React", "Tailwind", "Node", "Express",],
-    link: "https://www.npmjs.com/package/embidly",
-    category: "Personal",
-    date: "2026-09",
-  },
-];
-
-/* ---------------- PROJECT COMPONENT ---------------- */
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 const ITEMS_PER_PAGE = 4;
 
 const Project = () => {
   const [currentPage, setCurrentPage] = useState(0);
 
-  /* SORT PROJECTS - NEWEST FIRST */
-
-  const sortedProjects = [...projects].sort(
-    (a, b) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
-
-  /* PAGINATION */
+  const {site:{projects: sortedProjects}} = usePortfolio();
 
   const totalPages = Math.ceil(
     sortedProjects.length / ITEMS_PER_PAGE
@@ -150,7 +40,7 @@ const Project = () => {
   };
 
   return (
-    <section className="py-12 px-4" id="projects">
+    <section className="py-12 px-4">
       <div className="max-w-5xl mx-auto">
 
         {/* ---------- Heading ---------- */}
@@ -163,9 +53,10 @@ const Project = () => {
 
         <div className="space-y-8">
           {currentProjects.map((proj) => (
+            <div key={proj.id}>
             <a
-              key={proj.title}
-              href={proj.link}
+              onClick={() => track("project",proj.id)}
+              href={proj.liveUrl || proj.githubUrl || undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="flex flex-col md:flex-row items-start rounded-xl
@@ -174,8 +65,9 @@ const Project = () => {
             >
               {/* ---------- Project Image ---------- */}
 
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={proj.image}
+                loading="lazy" decoding="async" src={proj.imageUrl || undefined}
                 alt={proj.title}
                 className="w-[230px] h-[130px] object-cover rounded-md
                 mb-4 md:mb-0 md:mr-8 border border-[#2e3a50]"
@@ -205,7 +97,7 @@ const Project = () => {
                 {/* ---------- Technologies ---------- */}
 
                 <div className="flex flex-wrap gap-2">
-                  {proj.tags.map((tag) => (
+                  {proj.technologies.map((tag) => (
                     <span
                       key={tag}
                       className="bg-[#151a23] text-blue-300 px-2 py-1 rounded text-xs font-mono"
@@ -216,6 +108,10 @@ const Project = () => {
                 </div>
               </div>
             </a>
+            {proj.liveUrl && proj.githubUrl && (
+              <a onClick={() => track("project",proj.id)} href={proj.githubUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-blue-300 hover:underline">View source on GitHub</a>
+            )}
+            </div>
           ))}
         </div>
 
@@ -269,32 +165,6 @@ const Project = () => {
         )}
       </div>
 
-      {/* ---------- Contact ---------- */}
-
-      <div className="max-w-5xl mx-auto mt-14">
-        <a
-          href="mailto:luckya.developer@gmail.com"
-          className="group flex items-center justify-between
-          bg-[#222b3a] hover:bg-[#263141]
-          transition-all duration-300 p-8 rounded-xl"
-        >
-          <div>
-            <h2 className="text-lg sm:text-xl font-semibold text-slate-100">
-              Connect Me
-            </h2>
-
-            <p className="text-slate-400 text-sm sm:text-base mt-1">
-              luckya.developer@gmail.com
-            </p>
-          </div>
-
-          <FiArrowUpRight
-            className="text-blue-400 text-2xl
-            transform transition-transform duration-300
-            group-hover:translate-x-1 group-hover:-translate-y-1"
-          />
-        </a>
-      </div>
     </section>
   );
 };

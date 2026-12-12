@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
-export function successResponse<T>(data: T, message = "Success", status = 200) {
-  return NextResponse.json({ success: true, message, data }, { status });
-}
-
-export function errorResponse(error = "Something went wrong", status = 500) {
-  return NextResponse.json({ success: false, error }, { status });
+export async function sendReply(to: string, subject: string, text: string) {
+  const user = process.env.SMTP_EMAIL;
+  const pass = process.env.SMTP_PASSWORD?.replace(/\s/g, "");
+  if (!user || !pass) throw new Error("Missing SMTP configuration");
+  const smtp = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+  await smtp.sendMail({ from: user, to, subject: "Re: " + subject, text });
 }

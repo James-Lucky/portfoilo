@@ -129,3 +129,6 @@ h1, h2, h3 {
     left: 16px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

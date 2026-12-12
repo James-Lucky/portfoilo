@@ -5,19 +5,13 @@ const JWT_SECRET = process.env.JWT_SECRET;
 // TextEncoder convert karta hai secret string ko byte array mein jo jose ko chahiye hota hai
 const secretKey = new TextEncoder().encode(JWT_SECRET); 
 
-// 1. Password hash karne ka function
-export async function hashPassword(password: string): Promise<string> {
-  const salt = await bcrypt.genSalt(10);
-  return bcrypt.hash(password, salt);
-}
 
-// 2. Password compare karne ka function
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   return bcrypt.compare(password, hash);
 }
 
 // 3. JWT Token create karne ka function
-export async function createToken(payload: { adminId: string; email: string }) {
+export async function createToken(payload: { adminId: string; email: string; revision: string }) {
   if (!JWT_SECRET) throw new Error("JWT_SECRET is not set in .env.local");
 
   return new SignJWT(payload)
@@ -27,19 +21,17 @@ export async function createToken(payload: { adminId: string; email: string }) {
     .sign(secretKey);
 }
 
-export const BYPASS_TOKEN = "bypass_admin_token";
-
-// 4. Token verify karne ka function (Middleware mein use hoga)
 export async function verifyToken(token: string) {
+  if (!JWT_SECRET || !process.env.ADMIN_OWNER_ID) return null;
   try {
-    if (token === BYPASS_TOKEN || token === "bypass" || token === "demo_token") {
-      return { adminId: "bypass_admin", email: "admin@portfolio.local" };
-    }
-    if (!JWT_SECRET) return null;
-    
-    const { payload } = await jwtVerify(token, secretKey);
+    const { payload } = await jwtVerify(token, secretKey, {
+      algorithms: ["HS256"],
+      requiredClaims: ["exp", "iat", "adminId", "email", "revision"],
+    });
+    if (payload.adminId !== process.env.ADMIN_OWNER_ID || typeof payload.revision !== "string" ||
+        typeof payload.email !== "string" || !payload.email) return null;
     return payload;
-  } catch (error) {
-    return null; // Agar token expire ya invalid ho
+  } catch {
+    return null;
   }
 }

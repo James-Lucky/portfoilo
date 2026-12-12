@@ -1,5 +1,7 @@
 "use client";
 
+import { useAction } from "./useAction";
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -99,23 +101,16 @@ export default function AdminSidebar({
     );
   };
 
-  // Logout
-  const handleLogout = async () => {
-    if (onLogout) {
-      onLogout();
-      return;
+  const {busy, run} = useAction();
+  const handleLogout = () => run("logout","Signing out...", async () => {
+    if (onLogout) await onLogout();
+    else {
+      const response = await fetch("/api/auth/logout", {method:"POST",signal:AbortSignal.timeout(20000)});
+      if (!response.ok) throw new Error("Could not sign out. Try again.");
+      window.location.replace("/admin");
     }
-
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
-
-    document.cookie = "admin_token=; path=/; max-age=0";
-    localStorage.removeItem("admin_auth");
-    window.location.href = "/admin";
-  };
+    return "";
+  });
 
   // Render navigation sections
   const renderSection = (
@@ -263,14 +258,14 @@ export default function AdminSidebar({
         <div className="shrink-0 border-t border-white/[0.06] p-3">
           <button
             type="button"
-            onClick={handleLogout}
+            disabled={busy} onClick={handleLogout}
             title={!expanded ? "Log out" : undefined}
             aria-label="Log out"
             className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-white/50 transition-colors hover:bg-red-500/10 hover:text-red-300 ${
               !expanded ? "justify-center px-0" : ""
             }`}
           >
-            <LogOut size={19} strokeWidth={1.8} />
+            {busy ? <LoaderCircle size={19} className="motion-safe:animate-spin"/> : <LogOut size={19} strokeWidth={1.8} />}
 
             {expanded && (
               <span className="text-[13px] font-medium">

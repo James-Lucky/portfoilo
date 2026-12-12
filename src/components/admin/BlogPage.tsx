@@ -30,21 +30,11 @@ const INITIAL_FORM_STATE: IBlogFormData = {
   content: "",
 };
 
-const INITIAL_BLOGS: IBlogItem[] = [
-  {
-    id: "blog-1",
-    title: "Next.js App Router Best Practices for Production",
-    slug: "nextjs-app-router-best-practices-for-production",
-    excerpt:
-      "Learn how to structure layouts, server actions, and caching strategies in modern Next.js applications.",
-    category: "Development",
-    featuredImage: "",
-    content: "<p>Full guide on Next.js App Router architecture...</p>",
-    status: "published",
-    updatedAt: "08 Nov 2026",
-  },
-
-];
+import { createBlog, getBlogs, updateBlog, deleteBlog } from "@/services/blog.service";
+import { Pending, useAction } from "./useAction";
+import { toast } from "sonner";
+import { useResource } from "./useResource";
+import LoadState from "./LoadState";
 
 const QUILL_MODULES = {
   toolbar: [
@@ -96,7 +86,18 @@ export default function BlogPage() {
   const quillInstanceRef = useRef<QuillType | null>(null);
 
   const [formData, setFormData] = useState<IBlogFormData>(INITIAL_FORM_STATE);
-  const [blogs, setBlogs] = useState<IBlogItem[]>(INITIAL_BLOGS);
+  const {data, setData: setBlogs, error, reload} = useResource(getBlogs);
+  const blogs = data ?? [];
+  const {pending,busy,run} = useAction();
+
+  function mutate(key:string, loading:string, action: () => Promise<IBlogItem | null>, id?: string) {
+    return run(key,loading,async () => {
+      const saved = await action();
+      const others = blogs.filter(b => b.id !== (saved?.id ?? id));
+      setBlogs(saved ? [saved, ...others] : others);
+      return saved ? (saved.status === "draft" ? "Draft saved." : "Article published.") : "Article deleted.";
+    });
+  }
   const [activeFilter, setActiveFilter] = useState<TBlogFilter>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
@@ -134,7 +135,7 @@ export default function BlogPage() {
       setIsEditorReady(true);
     };
 
-    initQuill();
+    initQuill().catch(() => { if (isMounted) toast.error("Editor failed to load. Refresh the page."); });
 
     return () => {
       isMounted = false;
@@ -176,54 +177,28 @@ export default function BlogPage() {
     setIsSlugManuallyEdited(false);
     if (quillInstanceRef.current) {
       quillInstanceRef.current.setText("");
+      quillInstanceRef.current.history.clear();
     }
   }, []);
 
-  const handleSubmit = (status: TBlogStatus) => {
+  const handleSubmit = async (status: TBlogStatus) => {
     if (!formData.title.trim()) {
-      alert("Please enter a blog title.");
+      toast.error("Please enter a blog title.");
       return;
     }
 
     if (!formData.content.trim()) {
-      alert("Please write some blog content.");
+      toast.error("Please write some blog content.");
       return;
     }
 
-    const formattedDate = new Date().toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-
-    const finalSlug = formData.slug || generateSlug(formData.title);
-
-    if (editingId) {
-      setBlogs((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                ...formData,
-                slug: finalSlug,
-                status,
-                updatedAt: formattedDate,
-              }
-            : item
-        )
-      );
-    } else {
-      const newBlog: IBlogItem = {
-        id: `blog-${Date.now()}`,
-        ...formData,
-        slug: finalSlug,
-        status,
-        updatedAt: formattedDate,
-      };
-      setBlogs((prev) => [newBlog, ...prev]);
+    const slug = formData.slug || generateSlug(formData.title);
+    if (!slug) return toast.error("Enter a URL slug.");
+    const payload = { ...formData, slug, status };
+    if (await mutate(status, status === "draft" ? "Saving draft..." : "Publishing article...", () => editingId ? updateBlog(editingId, payload) : createBlog(payload))) {
+      handleReset();
+      setActiveFilter("all");
     }
-
-    handleReset();
   };
 
   const handleEditBlog = (blog: IBlogItem) => {
@@ -239,31 +214,25 @@ export default function BlogPage() {
     });
 
     if (quillInstanceRef.current) {
-      quillInstanceRef.current.root.innerHTML = blog.content;
+      const editor = quillInstanceRef.current;
+      editor.setContents(editor.clipboard.convert({html: blog.content}), "silent");
+      editor.history.clear();
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleToggleStatus = (id: string) => {
-    setBlogs((prev) =>
-      prev.map((blog) =>
-        blog.id === id
-          ? {
-              ...blog,
-              status: blog.status === "published" ? "draft" : "published",
-            }
-          : blog
-      )
-    );
-  };
+  function handleToggleStatus(id: string) {
+    const current = blogs.find(blog => blog.id === id);
+    if (current) void mutate("toggle-"+id, "Updating article...", () => updateBlog(id, {
+      status: current.status === "published" ? "draft" : "published",
+    }));
+  }
 
-  const handleDeleteBlog = (id: string) => {
-    setBlogs((prev) => prev.filter((blog) => blog.id !== id));
-    if (editingId === id) {
-      handleReset();
-    }
-  };
+  async function handleDeleteBlog(id: string) {
+    if (!window.confirm("Permanently delete this article?")) return;
+    if (await mutate("delete-"+id, "Deleting article...", () => deleteBlog(id), id) && editingId === id) handleReset();
+  }
 
   const filteredBlogs = blogs.filter((blog) =>
     activeFilter === "all" ? true : blog.status === activeFilter
@@ -273,7 +242,7 @@ export default function BlogPage() {
   const draftCount = blogs.filter((b) => b.status === "draft").length;
 
   return (
-    <main className="min-h-screen w-full bg-[#f4f4f4] px-4 py-6 sm:px-6 md:p-8">
+    <main aria-busy={busy} inert={busy} className="min-h-screen w-full bg-[#f4f4f4] px-4 py-6 sm:px-6 md:p-8">
       <div className="mx-auto w-full max-w-7xl space-y-8">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -455,18 +424,20 @@ export default function BlogPage() {
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <button
                 type="button"
+                disabled={busy || !data || !isEditorReady}
                 onClick={() => handleSubmit("draft")}
                 className="w-full rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100 sm:w-auto"
               >
-                {editingId ? "Update as Draft" : "Save Draft"}
+                {pending === "draft" ? <Pending>Saving...</Pending> : editingId ? "Update as Draft" : "Save Draft"}
               </button>
 
               <button
                 type="button"
+                disabled={busy || !data || !isEditorReady}
                 onClick={() => handleSubmit("published")}
                 className="w-full rounded-lg bg-[#262626] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black sm:w-auto"
               >
-                {editingId ? "Update & Publish" : "Publish Article"}
+                {pending === "published" ? <Pending>Publishing...</Pending> : editingId ? "Update & Publish" : "Publish Article"}
               </button>
             </div>
           </div>
@@ -524,7 +495,7 @@ export default function BlogPage() {
           </div>
 
           {/* Articles List */}
-          {filteredBlogs.length === 0 ? (
+          {!data ? <LoadState error={error} reload={reload}/> : filteredBlogs.length === 0 ? (
             <div className="px-4 py-12 text-center">
               <p className="text-sm font-medium text-gray-700">
                 No {activeFilter !== "all" ? activeFilter : ""} articles found.
@@ -565,7 +536,7 @@ export default function BlogPage() {
                         </span>
 
                         <span className="text-xs text-gray-400">
-                          • Updated {blog.updatedAt}
+                          • Updated {new Date(blog.updatedAt).toLocaleDateString("en-IN")}
                         </span>
                       </div>
 
@@ -588,7 +559,7 @@ export default function BlogPage() {
                     <div className="flex flex-wrap items-center gap-2 pt-2 md:pt-0">
                       <button
                         type="button"
-                        onClick={() => handleEditBlog(blog)}
+                        disabled={!isEditorReady} onClick={() => handleEditBlog(blog)}
                         className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100"
                       >
                         Edit
@@ -599,7 +570,7 @@ export default function BlogPage() {
                         onClick={() => handleToggleStatus(blog.id)}
                         className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100"
                       >
-                        {isPublished ? "Move to Draft" : "Publish Now"}
+                        {pending === "toggle-"+blog.id ? <Pending>Updating...</Pending> : isPublished ? "Move to Draft" : "Publish Now"}
                       </button>
 
                       <button
@@ -607,7 +578,7 @@ export default function BlogPage() {
                         onClick={() => handleDeleteBlog(blog.id)}
                         className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100"
                       >
-                        Delete
+                        {pending === "delete-"+blog.id ? <Pending>Deleting...</Pending> : "Delete"}
                       </button>
                     </div>
                   </article>

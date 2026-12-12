@@ -85,12 +85,14 @@ export interface IWebsiteCertification {
   issuer: string;
   imageUrl: string;
   credentialUrl: string;
+  date?: string;
 }
 
 export interface IWebsiteExperience {
   id: string;
   role: string;
   company: string;
+  companyUrl?: string;
   duration: string;
   description: string;
   technologies: string[];
@@ -102,6 +104,7 @@ export interface IWebsiteProject {
   description: string;
   imageUrl: string;
   liveUrl: string;
+  date?: string;
   githubUrl?: string;
   technologies: string[];
 }
@@ -115,6 +118,8 @@ export interface IWebsiteSocials {
   youtube: string;
   telegram: string;
   discord: string;
+  leetcode?: string;
+  behance?: string;
 }
 
 export interface IWebsiteCMSData {

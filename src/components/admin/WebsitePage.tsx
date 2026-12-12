@@ -11,149 +11,13 @@ import {
   TWebsiteTab,
 } from "@/types/PagesTypes";
 
-const INITIAL_CMS_DATA: IWebsiteCMSData = {
-  profile: {
-    fullName: "Lakki Ali (Lucky)",
-    roleTitle: "Software Developer & Freelance MERN Stack Developer",
-    avatarUrl: "/avatar.jpg",
-    resumeUrl: "/resume.pdf",
-    resumeFileName: "Lakki_Ali_Resume.pdf",
-    bioParagraphOne:
-      "I'm a passionate Software Developer focused on creating accessible, pixel-perfect user interfaces through thoughtful design and robust engineering. Currently, I am a B.Tech AI & Data Science student and a freelance MERN Stack Developer dedicated to building exceptional digital experiences in UI/UX design and web app development.",
-    bioParagraphTwo:
-      "My skills include strong proficiency in Data Structures and Algorithms (C++) and full-stack development with MongoDB, Express, React, and Node.js. I thrive on transforming ideas into visually appealing and high-performance solutions.",
-    stats: [
-      { id: "st-1", value: "10+", label: "Projects Completed" },
-      { id: "st-2", value: "2+", label: "Years Coding" },
-      { id: "st-3", value: "5+", label: "Technologies Used" },
-      { id: "st-4", value: "10+", label: "Satisfied Clients" },
-    ],
-  },
-  skills: [
-    { id: "sk-1", name: "HTML5", category: "Frontend" },
-    { id: "sk-2", name: "CSS3", category: "Frontend" },
-    { id: "sk-3", name: "JavaScript", category: "Frontend" },
-    { id: "sk-4", name: "Tailwind CSS", category: "Frontend" },
-    { id: "sk-5", name: "React", category: "Frontend" },
-    { id: "sk-6", name: "TypeScript", category: "Language" },
-    { id: "sk-7", name: "Next.js", category: "Frontend" },
-    { id: "sk-8", name: "Node.js", category: "Backend" },
-    { id: "sk-9", name: "Express", category: "Backend" },
-    { id: "sk-10", name: "MongoDB", category: "Database" },
-    { id: "sk-11", name: "Python", category: "Language" },
-    { id: "sk-12", name: "C++", category: "Language" },
-    { id: "sk-13", name: "Git", category: "Tools" },
-    { id: "sk-14", name: "Android Studio", category: "Tools" },
-    { id: "sk-15", name: "Firebase", category: "Backend" },
-    { id: "sk-16", name: "Linux", category: "Tools" },
-    { id: "sk-17", name: "Figma", category: "Design" },
-  ],
-  education: [
-    {
-      id: "edu-1",
-      degree: "B.Tech in Artificial Intelligence & Data Science",
-      institution: "Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU)",
-      duration: "2023 - 2027",
-      description:
-        "Currently pursuing a Bachelor of Technology with a focus on Artificial Intelligence and Data Science, gaining in-depth knowledge in Machine Learning, Data Structures, and Full-Stack Web Development.",
-    },
-  ],
-  certifications: [
-    {
-      id: "cert-1",
-      title: "WordPress",
-      issuer: "Great Learning",
-      imageUrl: "",
-      credentialUrl: "https://example.com/cert-wordpress",
-    },
-    {
-      id: "cert-2",
-      title: "AWS Solutions Architecture",
-      issuer: "Forage",
-      imageUrl: "",
-      credentialUrl: "https://example.com/cert-aws",
-    },
-    {
-      id: "cert-3",
-      title: "Robotics",
-      issuer: "Robokwik",
-      imageUrl: "",
-      credentialUrl: "https://example.com/cert-robotics",
-    },
-  ],
-  experiences: [
-    {
-      id: "exp-1",
-      role: "Freelancer",
-      company: "Self-Employed",
-      duration: "2024 - Present",
-      description:
-        "Created multiple custom websites for diverse clients, managing everything from initial UI/UX wireframes to full-stack deployment and SEO optimization.",
-      technologies: ["React", "Next.js", "Tailwind CSS", "Node.js", "MongoDB"],
-    },
-    {
-      id: "exp-2",
-      role: "Software Developer Intern",
-      company: "IGDTUW",
-      duration: "Jun 2024 - Aug 2024",
-      description:
-        "Worked on frontend architecture and API integration, collaborating with cross-functional teams to deliver responsive web modules.",
-      technologies: ["HTML & CSS", "JavaScript", "React.js", "Git"],
-    },
-  ],
-  projects: [
-    {
-      id: "proj-1",
-      title: "Enbiitfy",
-      description:
-        "Building an AI tool & modern digital solutions platform powered by Next.js, Tailwind CSS, and OpenAI.",
-      imageUrl: "",
-      liveUrl: "https://example.com",
-      githubUrl: "https://github.com",
-      technologies: ["Next.js", "Tailwind CSS", "Node.js", "OpenAI"],
-    },
-    {
-      id: "proj-2",
-      title: "Trust Dent",
-      description:
-        "A modern dental clinic platform connecting patients with seamless online appointment booking and treatment tracking.",
-      imageUrl: "",
-      liveUrl: "https://example.com",
-      githubUrl: "https://github.com",
-      technologies: ["React", "Tailwind CSS", "Node.js", "Express"],
-    },
-    {
-      id: "proj-3",
-      title: "Kwik 24",
-      description:
-        "Fast-track web application with clean dashboard analytics and user management.",
-      imageUrl: "",
-      liveUrl: "https://example.com",
-      githubUrl: "https://github.com",
-      technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
-    },
-    {
-      id: "proj-4",
-      title: "My Portfolio",
-      description:
-        "A personal developer portfolio showcasing skills, certifications, experience, and dark-themed interactive UI.",
-      imageUrl: "",
-      liveUrl: "https://example.com",
-      githubUrl: "https://github.com",
-      technologies: ["Next.js", "Tailwind CSS", "Framer Motion"],
-    },
-  ],
-  socials: {
-    email: "luckyali@example.com",
-    linkedin: "https://linkedin.com/in/lakkiali",
-    github: "https://github.com/lakkiali",
-    twitter: "https://x.com/lakkiali",
-    instagram: "https://instagram.com/lakkiali",
-    youtube: "https://youtube.com/@lakkiali",
-    telegram: "https://t.me/lakkiali",
-    discord: "https://discord.com/users/lakkiali",
-  },
-};
+import { getWebsiteCMS, updateWebsiteCMS, uploadMedia } from "@/services/website.service";
+import { Pending, useAction } from "./useAction";
+import { toast } from "sonner";
+import { useResource } from "./useResource";
+import LoadState from "./LoadState";
+
+import { originalSite } from "@/lib/original-site";
 
 const TABS: { key: TWebsiteTab; label: string }[] = [
   { key: "profile", label: "Profile & About" },
@@ -166,9 +30,16 @@ const TABS: { key: TWebsiteTab; label: string }[] = [
 ];
 
 export default function WebsitePage() {
-  const [cmsData, setCmsData] = useState<IWebsiteCMSData>(INITIAL_CMS_DATA);
+  const { data, error, reload } = useResource(getWebsiteCMS);
+  if (data === undefined) return <LoadState error={error} reload={reload}/>;
+  return <WebsiteEditor initial={data ?? originalSite}/>;
+}
+
+function WebsiteEditor({initial}: {initial: IWebsiteCMSData}) {
+  const [cmsData, setCmsData] = useState(initial);
+  const {pending,busy,run} = useAction();
   const [activeTab, setActiveTab] = useState<TWebsiteTab>("profile");
-  const [isSaving, setIsSaving] = useState(false);
+
 
   // Local state for adding a new skill quickly
   const [newSkillName, setNewSkillName] = useState("");
@@ -185,29 +56,23 @@ export default function WebsitePage() {
     }));
   };
 
-  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
+  async function upload(e: ChangeEvent<HTMLInputElement>, resume: boolean) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    setCmsData((prev) => ({
-      ...prev,
-      profile: { ...prev.profile, avatarUrl: previewUrl },
-    }));
-  };
-
-  const handleResumeUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fileUrl = URL.createObjectURL(file);
-    setCmsData((prev) => ({
-      ...prev,
-      profile: {
-        ...prev.profile,
-        resumeUrl: fileUrl,
-        resumeFileName: file.name,
-      },
-    }));
-  };
+    e.target.value = "";
+    if (resume ? file.type !== "application/pdf" : !["image/png","image/jpeg","image/webp"].includes(file.type)) {
+      toast.error(resume ? "Choose a PDF resume." : "Choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if(file.size > 4 * 1024 * 1024) return void toast.error("Maximum file size is 4 MB.");
+    await run(resume ? "resume" : "avatar", resume ? "Uploading PDF..." : "Uploading image...", async () => {
+      const url = await uploadMedia(file);
+      setCmsData(prev => ({ ...prev, profile: {
+        ...prev.profile, ...(resume ? {resumeUrl: url, resumeFileName: file.name} : {avatarUrl: url}),
+      }}));
+      return "Uploaded. Save changes to use this file.";
+    });
+  }
 
   const handleStatChange = (
     id: string,
@@ -251,9 +116,9 @@ export default function WebsitePage() {
   const handleAddEducation = () => {
     const newEdu: IWebsiteEducation = {
       id: `edu-${Date.now()}`,
-      degree: "New Degree / Course",
-      institution: "Institution Name",
-      duration: "2024 - 2028",
+      degree: "",
+      institution: "",
+      duration: "",
       description: "",
     };
     setCmsData((prev) => ({
@@ -286,8 +151,8 @@ export default function WebsitePage() {
   const handleAddCertification = () => {
     const newCert: IWebsiteCertification = {
       id: `cert-${Date.now()}`,
-      title: "New Certificate Title",
-      issuer: "Issuing Organization",
+      title: "",
+      issuer: "",
       imageUrl: "",
       credentialUrl: "",
     };
@@ -321,11 +186,11 @@ export default function WebsitePage() {
   const handleAddExperience = () => {
     const newExp: IWebsiteExperience = {
       id: `exp-${Date.now()}`,
-      role: "Software Engineer",
-      company: "Company Name",
-      duration: "Jan 2026 - Present",
+      role: "",
+      company: "",
+      duration: "",
       description: "",
-      technologies: ["React", "TypeScript"],
+      technologies: [],
     };
     setCmsData((prev) => ({
       ...prev,
@@ -357,12 +222,12 @@ export default function WebsitePage() {
   const handleAddProject = () => {
     const newProj: IWebsiteProject = {
       id: `proj-${Date.now()}`,
-      title: "New Portfolio Project",
+      title: "",
       description: "",
       imageUrl: "",
       liveUrl: "",
       githubUrl: "",
-      technologies: ["Next.js", "Tailwind CSS"],
+      technologies: [],
     };
     setCmsData((prev) => ({
       ...prev,
@@ -400,17 +265,15 @@ export default function WebsitePage() {
   };
 
   // Save entire CMS payload
-  const handleSaveWebsite = () => {
-    setIsSaving(true);
-    console.log("Updated Website CMS Payload:", cmsData);
-    setTimeout(() => {
-      setIsSaving(false);
-      alert("Website changes saved! Connect your API to update live data.");
-    }, 300);
-  };
+  async function handleSaveWebsite() {
+    await run("save", "Saving website...", async () => {
+      await updateWebsiteCMS(cmsData);
+      return "Website changes saved.";
+    });
+  }
 
   return (
-    <main className="min-h-screen w-full bg-[#f4f4f4] px-4 py-6 sm:px-6 md:p-8">
+    <main aria-busy={busy} inert={busy} className="min-h-screen w-full bg-[#f4f4f4] px-4 py-6 sm:px-6 md:p-8">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -429,10 +292,10 @@ export default function WebsitePage() {
           <button
             type="button"
             onClick={handleSaveWebsite}
-            disabled={isSaving}
+            disabled={busy}
             className="self-start rounded-lg bg-[#262626] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black disabled:opacity-60 sm:self-auto"
           >
-            {isSaving ? "Saving..." : "Save All Changes"}
+            {pending === "save" ? <Pending>Saving...</Pending> : "Save All Changes"}
           </button>
         </div>
 
@@ -501,11 +364,11 @@ export default function WebsitePage() {
                         />
 
                         <label className="inline-block cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100">
-                          Upload Image
+                          {pending === "avatar" ? <Pending>Uploading...</Pending> : "Upload Image"}
                           <input
                             type="file"
-                            accept="image/*"
-                            onChange={handleAvatarUpload}
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={e => upload(e, false)}
                             className="hidden"
                           />
                         </label>
@@ -516,7 +379,7 @@ export default function WebsitePage() {
                   {/* Resume Upload Box */}
                   <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-4">
                     <label className="mb-2 block text-sm font-semibold text-gray-700">
-                      Resume (PDF / Drive Link)
+                      Resume (PDF up to 4 MB / Drive link)
                     </label>
 
                     <div className="space-y-2.5">
@@ -531,11 +394,11 @@ export default function WebsitePage() {
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="inline-block cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100">
-                          Upload PDF Resume
+                          {pending === "resume" ? <Pending>Uploading...</Pending> : "Upload PDF Resume"}
                           <input
                             type="file"
-                            accept=".pdf,.doc,.docx"
-                            onChange={handleResumeUpload}
+                            accept="application/pdf"
+                            onChange={e => upload(e, true)}
                             className="hidden"
                           />
                         </label>
@@ -877,6 +740,12 @@ export default function WebsitePage() {
                 >
                   <div className="space-y-3">
                     <div>
+                      <label className="mb-3 block text-xs font-semibold text-gray-700">
+                        Issue date
+                        <input type="text" value={cert.date ?? ""}
+                          onChange={e => handleUpdateCertification(cert.id, "date", e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900"/>
+                      </label>
                       <label className="mb-1 block text-xs font-semibold text-gray-700">
                         Certificate Title
                       </label>
@@ -1009,7 +878,13 @@ export default function WebsitePage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-3 block text-xs font-semibold text-gray-700">
+                        Company URL
+                        <input type="url" value={exp.companyUrl ?? ""}
+                          onChange={e => handleUpdateExperience(exp.id, "companyUrl", e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900"/>
+                      </label>
+                      <label className="mb-1 block text-xs font-semibold text-gray-700">
                       Company / Organization
                     </label>
                     <input
@@ -1070,7 +945,7 @@ export default function WebsitePage() {
                     </label>
                     <input
                       type="text"
-                      value={exp.technologies.join(", ")}
+                      defaultValue={exp.technologies.join(", ")}
                       onChange={(e) =>
                         handleUpdateExperience(
                           exp.id,
@@ -1130,7 +1005,13 @@ export default function WebsitePage() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-3 block text-xs font-semibold text-gray-700">
+                        Project date
+                        <input type="text" value={proj.date ?? ""}
+                          onChange={e => handleUpdateProject(proj.id, "date", e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900"/>
+                      </label>
+                      <label className="mb-1 block text-xs font-semibold text-gray-700">
                           Project Title
                         </label>
                         <input
@@ -1231,7 +1112,7 @@ export default function WebsitePage() {
                       </label>
                       <input
                         type="text"
-                        value={proj.technologies.join(", ")}
+                        defaultValue={proj.technologies.join(", ")}
                         onChange={(e) =>
                           handleUpdateProject(
                             proj.id,
@@ -1366,6 +1247,13 @@ export default function WebsitePage() {
                 />
               </div>
 
+              {(["leetcode", "behance"] as const).map(key => (
+                <label key={key} className="text-xs font-semibold capitalize text-gray-700">
+                  {key} URL
+                  <input type="url" name={key} value={cmsData.socials[key] ?? ""} onChange={handleSocialChange}
+                    className="mt-1.5 w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm font-normal text-gray-900"/>
+                </label>
+              ))}
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-gray-700">
                   Discord URL

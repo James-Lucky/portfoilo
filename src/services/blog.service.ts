@@ -1,30 +1,17 @@
-import { IBlogFormData, IBlogItem, TBlogFilter } from "@/types/PagesTypes";
+import type { IBlogItem, IBlogPayload, TBlogFilter } from "@/types/PagesTypes";
+import { request } from "./request";
 
-export async function getBlogs(status: TBlogFilter = "all"): Promise<IBlogItem[]> {
-  const res = await fetch(`/api/blogs?status=${status}`, { cache: "no-store" });
-  const json = await res.json();
-  return json.data || [];
+type RecordData = IBlogPayload & { _id: string; updatedAt: string };
+function article({ _id, ...fields }: RecordData): IBlogItem {
+  return { ...fields, id: _id };
 }
-
-export async function createBlog(data: IBlogFormData & { status: string }) {
-  const res = await fetch("/api/blogs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  return res.json();
+export async function getBlogs(status: TBlogFilter = "all") {
+  return (await request<RecordData[]>("blogs?admin=1&status=" + status)).map(article);
 }
-
-export async function updateBlog(id: string, data: Partial<IBlogFormData & { status: string }>) {
-  const res = await fetch(`/api/blogs/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  return res.json();
+export async function createBlog(data: IBlogPayload) {
+  return article(await request<RecordData>("blogs", "POST", data));
 }
-
-export async function deleteBlog(id: string) {
-  const res = await fetch(`/api/blogs/${id}`, { method: "DELETE" });
-  return res.json();
+export async function updateBlog(id: string, data: Partial<IBlogPayload>) {
+  return article(await request<RecordData>("blogs/" + id, "PATCH", data));
 }
+export const deleteBlog = (id: string) => request<null>("blogs/" + id, "DELETE");

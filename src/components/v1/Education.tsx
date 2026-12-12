@@ -1,20 +1,11 @@
 "use client";
+import { usePortfolio } from "./Portfolio";
 import React from "react";
 
 const EducationSection = () => {
-  const education = [
-    {
-      period: "2023 — 2027",
-      degree: "B.Tech in Artificial Intelligence & Data Science",
-      institution: "Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU)",
-      description:
-        "Currently pursuing a Bachelor of Technology with a focus on Artificial Intelligence and Data Science. Gaining hands-on experience in Machine Learning, Data Structures (C++), and modern web technologies.",
-    },
-
-  ];
-
+  const {site:{education}} = usePortfolio();
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12" id="education">
+    <div className="max-w-4xl mx-auto px-6 py-12">
       <div className="space-y-12">
         <h2 className="text-2xl sm:text-3xl lg:text-3xl font-bold text-blue-300 mb-10">
           Education
@@ -40,7 +31,7 @@ const EducationSection = () => {
 
               {/* Date on right side */}
               <p className="text-sm font-medium text-slate-500 uppercase tracking-wide shrink-0 sm:text-right mt-1 sm:mt-0">
-                {edu.period}
+                {edu.duration}
               </p>
             </div>
 

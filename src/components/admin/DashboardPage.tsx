@@ -1,106 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  IChartDataPoint,
-  IDashboardMetric,
-  IRecentUpdateItem,
-  TAnalyticsRange,
-  TUpdateCategory,
-} from "@/types/PagesTypes";
-
-const METRICS: IDashboardMetric[] = [
-  {
-    id: "views",
-    label: "Total Portfolio Views",
-    value: "24,890",
-    change: "+14.2%",
-    isPositive: true,
-    helperText: "Compared to last month",
-  },
-  {
-    id: "blogs",
-    label: "Published Articles",
-    value: "18",
-    change: "+3 new",
-    isPositive: true,
-    helperText: "4 drafts pending review",
-  },
-  {
-    id: "inquiries",
-    label: "Client Inquiries",
-    value: "32",
-    change: "+8.5%",
-    isPositive: true,
-    helperText: "5 unread messages",
-  },
-  {
-    id: "bounce",
-    label: "Avg. Engagement Time",
-    value: "2m 45s",
-    change: "-1.8%",
-    isPositive: false,
-    helperText: "Across all portfolio pages",
-  },
-];
-
-const ANALYTICS_DATA: Record<TAnalyticsRange, IChartDataPoint[]> = {
-  "7d": [
-    { label: "Mon", views: 420, visitors: 290 },
-    { label: "Tue", views: 580, visitors: 390 },
-    { label: "Wed", views: 510, visitors: 340 },
-    { label: "Thu", views: 790, visitors: 520 },
-    { label: "Fri", views: 690, visitors: 460 },
-    { label: "Sat", views: 880, visitors: 610 },
-    { label: "Sun", views: 940, visitors: 670 },
-  ],
-  "30d": [
-    { label: "W1", views: 3200, visitors: 2100 },
-    { label: "W2", views: 4100, visitors: 2850 },
-    { label: "W3", views: 3800, visitors: 2600 },
-    { label: "W4", views: 5200, visitors: 3700 },
-  ],
-  "6m": [
-    { label: "Jun", views: 12400, visitors: 8200 },
-    { label: "Jul", views: 15800, visitors: 10400 },
-    { label: "Aug", views: 14200, visitors: 9600 },
-    { label: "Sep", views: 18900, visitors: 12800 },
-    { label: "Oct", views: 21500, visitors: 14900 },
-    { label: "Nov", views: 24890, visitors: 17300 },
-  ],
-};
-
-const RECENT_UPDATES: IRecentUpdateItem[] = [
-  {
-    id: "upd-1",
-    title: "Published new article",
-    description: "Next.js App Router Best Practices for Production",
-    category: "blog",
-    timestamp: "2 hours ago",
-  },
-  {
-    id: "upd-2",
-    title: "New project inquiry received",
-    description: "Rohan Sharma inquired about SaaS MVP development",
-    category: "inquiry",
-    timestamp: "5 hours ago",
-  },
-  {
-    id: "upd-3",
-    title: "Website hero section updated",
-    description: "Modified headline copy and featured case studies",
-    category: "website",
-    timestamp: "Yesterday",
-  },
-  {
-    id: "upd-4",
-    title: "Saved article draft",
-    description: "Integrating AI Agents in SaaS Dashboards",
-    category: "blog",
-    timestamp: "2 days ago",
-  },
-];
+import type { TAnalyticsRange, TUpdateCategory } from "@/types/PagesTypes";
+import { getDashboardData } from "@/services/dashboard.service";
+import { Pending } from "./useAction";
+import { useResource } from "./useResource";
+import LoadState from "./LoadState";
+import Inquiries from "./InquieryPage";
 
 const CATEGORY_BADGE_STYLES: Record<TUpdateCategory, string> = {
   blog: "bg-blue-50 text-blue-700 ring-blue-600/20",
@@ -111,11 +18,11 @@ const CATEGORY_BADGE_STYLES: Record<TUpdateCategory, string> = {
 export default function DashboardPage() {
   const [range, setRange] = useState<TAnalyticsRange>("7d");
 
-  const chartPoints = ANALYTICS_DATA[range];
-
-  const maxChartValue = useMemo(() => {
-    return Math.max(...chartPoints.map((d) => d.views), 1);
-  }, [chartPoints]);
+  const {data, error, reload, loading} = useResource(getDashboardData);
+  if (!data) return <LoadState error={error} reload={reload}/>;
+  const traffic = data.activity[range];
+  const chartPoints = traffic.points;
+  const maxChartValue = Math.max(1, ...chartPoints.map(p => Math.max(p.views, p.visitors)));
 
   return (
     <main className="min-h-screen w-full bg-[#f4f4f4] px-4 py-6 sm:px-6 md:p-8">
@@ -156,7 +63,7 @@ export default function DashboardPage() {
 
         {/* KPI Metric Cards */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {METRICS.map((metric) => (
+          {data.metrics.map((metric) => (
             <div
               key={metric.id}
               className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-gray-300"
@@ -192,10 +99,10 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
               <div>
                 <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
-                  Portfolio Analytics
+                  Portfolio traffic
                 </h2>
                 <p className="mt-0.5 text-xs text-gray-500">
-                  Page views vs unique visitors across your portfolio.
+                  {traffic.views} page views · {traffic.visitors} unique browsers
                 </p>
               </div>
 
@@ -223,15 +130,15 @@ export default function DashboardPage() {
               <div className="mb-4 flex items-center gap-5 text-xs text-gray-600">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-xs bg-[#262626]" />
-                  <span>Total Views</span>
+                  <span>Page views</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-xs bg-gray-300" />
-                  <span>Unique Visitors</span>
+                  <span>Unique browsers</span>
                 </div>
               </div>
 
-              <div className="flex h-60 items-end justify-between gap-3 pt-6 sm:gap-6">
+              <div className="flex h-60 items-end justify-between gap-1 pt-6 sm:gap-6">
                 {chartPoints.map((point) => {
                   const viewsHeight = Math.round(
                     (point.views / maxChartValue) * 100
@@ -243,12 +150,12 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={point.label}
-                      className="group flex h-full flex-1 flex-col items-center justify-end gap-2"
+                      className="group flex min-w-0 h-full flex-1 flex-col items-center justify-end gap-2"
                     >
                       <div className="relative flex h-full w-full max-w-[48px] items-end justify-center gap-1 sm:gap-1.5">
                         {/* Tooltip on hover */}
                         <div className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 rounded-md bg-gray-900 px-2 py-1 text-[10px] font-medium whitespace-nowrap text-white opacity-0 shadow-sm transition group-hover:opacity-100">
-                          {point.views} views
+                          {point.views} views · {point.visitors} browsers
                         </div>
 
                         {/* Views Bar */}
@@ -264,7 +171,7 @@ export default function DashboardPage() {
                         />
                       </div>
 
-                      <span className="text-xs font-medium text-gray-500">
+                      <span className="text-center text-[10px] sm:text-xs font-medium text-gray-500">
                         {point.label}
                       </span>
                     </div>
@@ -275,9 +182,9 @@ export default function DashboardPage() {
 
             {/* Chart Footer Summary */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 text-xs text-gray-500 sm:px-6">
-              <span>Top traffic source: Direct & LinkedIn (64%)</span>
+              <span>{range === "30d" ? "5-day intervals" : range === "6m" ? "Monthly totals" : "Daily totals"} · UTC</span>
               <span className="font-medium text-gray-700">
-                Updated just now
+                {traffic.views} views
               </span>
             </div>
           </div>
@@ -289,12 +196,13 @@ export default function DashboardPage() {
                 Recent Updates
               </h2>
               <p className="mt-0.5 text-xs text-gray-500">
-                Latest actions across website and blog.
+                Latest changes and messages.
               </p>
             </div>
 
             <div className="divide-y divide-gray-100 px-5 py-2 sm:px-6">
-              {RECENT_UPDATES.map((item) => (
+              {!data.recent.length && <p className="py-6 text-sm text-gray-500">No activity yet.</p>}
+              {data.recent.map((item) => (
                 <div key={item.id} className="py-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -305,7 +213,7 @@ export default function DashboardPage() {
                       {item.category}
                     </span>
                     <span className="text-xs text-gray-400">
-                      {item.timestamp}
+                      {new Date(item.timestamp).toLocaleString("en-IN")}
                     </span>
                   </div>
 
@@ -320,15 +228,23 @@ export default function DashboardPage() {
             </div>
 
             <div className="border-t border-gray-100 bg-gray-50/70 px-5 py-3 text-center sm:px-6">
-              <Link
-                href="/admin/pages/blog"
-                className="text-xs font-medium text-gray-700 transition hover:text-black"
-              >
-                View all activity →
-              </Link>
+              <button disabled={loading} onClick={reload} className="text-xs font-medium">{loading ? <Pending>Refreshing...</Pending> : "Refresh dashboard"}</button>
             </div>
           </div>
         </section>
+        {error && <LoadState error={error} reload={reload}/>}
+        <section className="grid gap-6 sm:grid-cols-2">
+          {(["projects","articles"] as const).map(key => (
+            <div key={key} className="rounded-xl border border-gray-200 bg-white p-5">
+              <h2 className="font-semibold">{key==="projects"?"Project link clicks":"Blog views"} · {range}</h2>
+              {!traffic[key].length && <p className="mt-4 text-sm text-gray-500">No visits in this period.</p>}
+              {traffic[key].map(item => <p key={item._id} className="mt-3 flex justify-between gap-3 text-sm">
+                <span className="truncate">{item._id}</span><strong>{item.total}</strong>
+              </p>)}
+            </div>
+          ))}
+        </section>
+        <Inquiries onChange={reload}/>
       </div>
     </main>
   );

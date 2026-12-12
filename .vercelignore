@@ -1,0 +1,11 @@
+.env*
+.git
+.next
+node_modules
+.vscode
+scripts
+*.code-workspace
+*.tsbuildinfo
+public/*.txt
+public/*.jpg
+!public/robotics.jpg

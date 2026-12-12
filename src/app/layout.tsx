@@ -1,8 +1,8 @@
+import { origin } from "@/lib/seo";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "quill/dist/quill.snow.css";
-import "./globals.css";
 import { Poppins, Roboto } from "next/font/google";
 import "./globals.css";
 
@@ -21,8 +21,9 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Lucky - Portfolio",
-  description: "My First Portfolio",
+  metadataBase:origin,
+  title: "Lakki Ali | Portfolio",
+  description: "Software development projects, experience and articles by Lakki Ali.",
   icons: {
     icon: "/icon.ico",
   },

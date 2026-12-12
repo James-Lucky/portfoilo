@@ -1,4 +1,5 @@
-import mongoose, { Connection } from "mongoose";
+import mongoose from "mongoose";
+import { configureMongoDns } from "./mongo-dns.mjs";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -26,30 +27,27 @@ if (!globalForMongoose.mongooseCache) {
   globalForMongoose.mongooseCache = cached;
 }
 
+async function openDatabase(uri: string) {
+  for (let attempt = 0; ; attempt++) {
+    configureMongoDns();
+    try {
+      return await mongoose.connect(uri, { bufferCommands: false, serverSelectionTimeoutMS: 12000 });
+    } catch (error) {
+      const transient = error instanceof Error &&
+        /query(Srv|Txt) (ECONNREFUSED|ETIMEOUT|EAI_AGAIN|ESERVFAIL)/.test(error.message);
+      if (!transient || attempt >= 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+}
+
 export async function connectToDatabase() {
-  if (cached.conn) {
-    return cached.conn;
-  }
-
-  if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-    };
-
-    cached.promise = mongoose
-      .connect(MONGODB_URI as string, opts)
-      .then((mongooseInstance) => {
-        console.log("MongoDB connected successfully.");
-        return mongooseInstance;
-      });
-  }
-
-  try {
-    cached.conn = await cached.promise;
-  } catch (e) {
+  if (cached.conn) return cached.conn;
+  if (!MONGODB_URI) throw new Error("Missing database configuration");
+  cached.promise ??= openDatabase(MONGODB_URI).catch(error => {
     cached.promise = null;
-    throw e;
-  }
-
+    throw error;
+  });
+  cached.conn = await cached.promise;
   return cached.conn;
 }

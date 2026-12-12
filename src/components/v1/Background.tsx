@@ -1,61 +1,25 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { motion, useSpring, useReducedMotion } from "framer-motion";
 
 const Background = () => {
-  const glowRef = useRef<HTMLDivElement>(null);
-  const targetCoords = useRef({ x: 0, y: 0 });
-  const currentCoords = useRef({ x: 0, y: 0 });
+  const x = useSpring(-600, { stiffness: 120, damping: 24 });
+  const y = useSpring(-600, { stiffness: 120, damping: 24 });
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    targetCoords.current = {
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    };
-
-    currentCoords.current = {
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      targetCoords.current = {
-        x: e.clientX,
-        y: e.clientY,
-      };
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-
-    let animationFrameId: number;
-
-    const updatePosition = () => {
-      const speed = 0.08;
-
-      const dx = targetCoords.current.x - currentCoords.current.x;
-      const dy = targetCoords.current.y - currentCoords.current.y;
-
-      currentCoords.current.x += dx * speed;
-      currentCoords.current.y += dy * speed;
-
-      if (glowRef.current) {
-        glowRef.current.style.transform = `translate3d(
-          ${currentCoords.current.x - 300}px,
-          ${currentCoords.current.y - 300}px,
-          0
-        )`;
-      }
-
-      animationFrameId = requestAnimationFrame(updatePosition);
-    };
-
-    animationFrameId = requestAnimationFrame(updatePosition);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
+    if (reduced || !window.matchMedia("(pointer: fine)").matches) return;
+    x.jump(window.innerWidth / 2 - 300);
+    y.jump(window.innerHeight / 2 - 300);
+    function follow(event: PointerEvent) {
+      if (event.pointerType === "touch") return;
+      x.set(event.clientX - 300);
+      y.set(event.clientY - 300);
+    }
+    window.addEventListener("pointermove", follow, { passive:true });
+    return () => window.removeEventListener("pointermove", follow);
+  }, [x, y, reduced]);
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#090d16]">
@@ -65,10 +29,10 @@ const Background = () => {
         <div className="absolute w-[250px] h-[250px] sm:w-[450px] sm:h-[450px] rounded-full bg-blue-600/20 top-1/3 left-1/4 sm:left-1/3 animate-float-3" />
       </div>
 
-      <div
-        ref={glowRef}
+      <motion.div
         className="fixed top-0 left-0 w-[600px] h-[600px] rounded-full pointer-events-none z-10 will-change-transform opacity-75"
         style={{
+          x, y, opacity: reduced ? 0 : 0.75,
           background:
             "radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(29, 78, 216, 0.04) 40%, transparent 70%)",
         }}

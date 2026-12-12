@@ -1,17 +1,18 @@
 "use client";
+import { usePortfolio } from "./Portfolio";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   FaGithub,
   FaLinkedin,
-  FaTwitter,
+  FaEnvelope,
   FaInstagram,
   FaYoutube,
   FaDiscord,
   FaBehance,
   FaTelegramPlane,
 } from "react-icons/fa";
-import { TbBrandLeetcode, TbBrandLinktree } from "react-icons/tb";
+import { TbBrandLeetcode } from "react-icons/tb";
 import { FaSquareXTwitter } from "react-icons/fa6";
 
 import Image from "next/image";
@@ -20,14 +21,14 @@ import Link from "next/link";
 const Sidebar = () => {
   const [active, setActive] = useState("about");
 
-  const links = [
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "education", label: "Education" },
-    { id: "certification", label: "Certifications" },
-    { id: "experience", label: "Experience" },
-    { id: "projects", label: "Projects" },
-  ];
+  const {site:{profile,socials},links} = usePortfolio();
+  const networks = [
+    ["LinkedIn", socials.linkedin, FaLinkedin], ["GitHub", socials.github, FaGithub],
+    ["LeetCode", socials.leetcode, TbBrandLeetcode], ["Behance", socials.behance, FaBehance],
+    ["Discord", socials.discord, FaDiscord], ["Instagram", socials.instagram, FaInstagram],
+    ["YouTube", socials.youtube, FaYoutube], ["Telegram", socials.telegram, FaTelegramPlane],
+    ["X", socials.twitter, FaSquareXTwitter], ["Email", socials.email && "mailto:" + socials.email, FaEnvelope],
+  ] as const;
 
   useEffect(() => {
     const sections = links
@@ -72,14 +73,14 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="lg:max-w-md lg:p-10 lg:ml-12 lg:fixed lg:h-screen text-white lg:w-1/3 p-6 relative z-30 flex flex-col items-center lg:items-start text-center lg:text-left bar mt-12">
-      <div className="lg:sticky lg:top-10 w-full flex flex-col items-center lg:items-start">
+    <aside className="lg:max-w-md lg:p-10 lg:ml-0 lg:fixed lg:max-h-[94vh] lg:overflow-y-auto text-white lg:w-1/3 p-6 relative z-30 flex flex-col items-center lg:items-start text-center lg:text-left bar mt-12">
+      <div className="lg:relative w-full flex flex-col items-center lg:items-start">
         <div className="relative flex items-center justify-center mb-8 lg:mb-12 mt-4 w-32 h-32 lg:w-40 lg:h-40">
           <Link href={"/"} className="z-10 w-full h-full">
             <Image
               className="rounded-full w-full h-full object-cover border-[3px] border-blue-400/30 shadow-[0_0_20px_rgba(96,165,250,0.2)] transition-all duration-300 hover:border-blue-400/60"
-              src="/Profile.webp"
-              alt="Profile"
+              unoptimized src={profile.avatarUrl || "/Profile.webp"}
+              alt={profile.fullName || "Profile"}
               width={160}
               height={160}
             />
@@ -116,7 +117,7 @@ const Sidebar = () => {
             </svg>
           </motion.div>
         </div>
-        <nav className="mt-6 lg:mt-8 space-y-2 text-l font-semibold tracking-wide flex flex-col items-center lg:items-start">
+        <nav className="mt-6 lg:mt-8 gap-x-4 gap-y-2 text-l font-semibold tracking-wide flex flex-wrap justify-center lg:flex-col items-center lg:items-start">
           {links.map((link) => (
             <a
               key={link.id}
@@ -132,84 +133,11 @@ const Sidebar = () => {
           ))}
         </nav>
 
-        <div className="mt-8 lg:mt-10 flex flex-wrap justify-center lg:justify-start space-x-4">
-          <a
-            href="https://www.linkedin.com/in/lucky-developer/"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaLinkedin />
-          </a>
-          <a
-            href="https://github.com/James-Lucky"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaGithub />
-          </a>
-          <a
-            href="https://leetcode.com/u/LuckyBucky007/"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <TbBrandLeetcode />
-          </a>
-          <a
-            href="https://www.behance.net/luckya7"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaBehance />
-          </a>
-          <a
-            href="https://discord.gg/eERs5fcA"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaDiscord />
-          </a>
-        </div>
-
-        <div className="mt-4 flex flex-wrap justify-center lg:justify-start space-x-4">
-          <a
-            href="https://www.instagram.com/iam_luckya/"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-          >
-            <FaInstagram />
-          </a>
-          <a
-            href="#"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-          >
-            <FaYoutube />
-          </a>
-          <a
-            href="https://t.me/LuckyA008"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaTelegramPlane />
-          </a>
-          <a
-            href="#"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-          >
-            <FaTwitter />
-          </a>
-          <a
-            href="https://x.com/Lucky8603249624"
-            className="text-gray-300 hover:text-blue-300 transition-colors duration-200 text-2xl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaSquareXTwitter />
-          </a>
+        <div className="mt-8 grid grid-cols-5 gap-4">
+          {networks.map(([name, href, Icon]) => href && (
+            <a key={name} href={href} aria-label={name} target="_blank" rel="noopener noreferrer"
+              className="text-2xl text-gray-300 transition-colors hover:text-blue-300"><Icon/></a>
+          ))}
         </div>
       </div>
     </aside>

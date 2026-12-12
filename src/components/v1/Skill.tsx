@@ -1,3 +1,5 @@
+import { FiCode } from "react-icons/fi";
+import { usePortfolio } from "./Portfolio";
 import React from "react";
 import {
   FaHtml5,
@@ -22,7 +24,7 @@ import {
 } from "react-icons/si";
 
 const Skill = () => {
-  const skills = [
+  const icons = [
     { name: "HTML5", icon: FaHtml5 },
     { name: "CSS3", icon: FaCss3Alt },
     { name: "JavaScript", icon: SiJavascript },
@@ -43,6 +45,7 @@ const Skill = () => {
     { name: "Figma", icon: FaFigma },
   ];
 
+  const {site:{skills}} = usePortfolio();
   return (
     <div className=" py-12 sm:py-16 lg:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
@@ -52,10 +55,10 @@ const Skill = () => {
         {/* Skills Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {skills.map((skill, index) => {
-            const IconComponent = skill.icon;
+            const IconComponent = icons.find(i => i.name.toLowerCase() === skill.name.toLowerCase())?.icon ?? FiCode;
             return (
               <div
-                key={index}
+                key={index} title={skill.category}
                 className="group relative bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 sm:p-5
                            border border-slate-700/50 hover:border-blue-500/50 
                            transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20
