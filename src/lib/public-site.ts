@@ -45,4 +45,17 @@ async function readPortfolio(): Promise<{site:IWebsiteCMSData; articles:Article[
   return {site:publicSite(content ?? originalSite), articles};
 }
 
-export const loadPortfolio = cache(readPortfolio);
+export const loadPortfolio = cache(async () => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Portfolio query timed out")), 3000);
+    });
+    return await Promise.race([readPortfolio(), deadline]);
+  } catch (error) {
+    console.warn("Serving bundled portfolio", error instanceof Error ? error.name : "Unknown error");
+    return {site: publicSite(originalSite), articles: [] as Article[]};
+  } finally {
+    clearTimeout(timer);
+  }
+});
